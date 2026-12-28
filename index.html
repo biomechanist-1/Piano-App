@@ -3,7 +3,7 @@
 <title>My Piano</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#17324d">
-<meta name="description" content="A colour piano for young children: piano, xylophone, steel pan and drums.">
+<meta name="description" content="A colour piano for young children: piano, xylophone, steel pan, guitar, flute, trumpet and drums.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="My Piano">
@@ -29,41 +29,67 @@ svg{display:block;width:100%;height:100%;pointer-events:none}
 #play:disabled{opacity:.35}
 #prog{height:8px;border-radius:4px;background:var(--rim);overflow:hidden;flex:none}
 #prog i{display:block;height:100%;width:0;background:var(--gold);border-radius:4px;transition:width .2s}
-#keys{flex:1;min-height:0;display:grid;gap:6px;background:var(--rim);border-radius:18px;padding:8px;grid-template-columns:repeat(8,1fr)}
-.k{position:relative;background:var(--c);border-radius:10px 10px 18px 18px;box-shadow:inset 0 -14px 0 rgba(0,0,0,.2),inset 0 3px 0 rgba(255,255,255,.4);transition:opacity .2s,filter .15s;min-width:0;min-height:0}
+#keys{flex:1;min-height:0;min-width:0;background:var(--rim);border-radius:16px;padding:8px;display:flex;gap:5px}
+.k{position:relative;background:var(--c);transition:filter .2s;min-width:0;min-height:0}
 .k::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#fff;opacity:0;transition:opacity .35s}
-.k.hit{transform:translateY(4px);box-shadow:inset 0 -5px 0 rgba(0,0,0,.2)}
 .k.hit::after{opacity:.6;transition:none}
-.k .pic{display:none}
+/* the colour piano: eight big keys */
+.big .k{flex:1;border-radius:10px 10px 18px 18px;box-shadow:inset 0 -14px 0 rgba(0,0,0,.2),inset 0 3px 0 rgba(255,255,255,.4)}
+.big .k.hit{transform:translateY(4px);box-shadow:inset 0 -5px 0 rgba(0,0,0,.2)}
+/* real piano keys: ivory with a colour, and black ones on top */
+.keys{gap:0!important;border-top:7px solid #a3202a}
+.oct{position:relative;display:flex;min-width:0;min-height:0}
+.w{flex:1;border:1px solid #6d6a60;border-top:0;border-radius:0 0 9px 9px;background:linear-gradient(#fffdf4 0 56%,var(--c) 64%);box-shadow:inset 0 -9px 0 rgba(0,0,0,.18),inset 2px 0 0 rgba(255,255,255,.7)}
+.w.hit{background:linear-gradient(#f3ecd6 0 52%,var(--c) 60%);box-shadow:inset 0 -3px 0 rgba(0,0,0,.2),inset 0 8px 10px rgba(0,0,0,.18)}
+.w.hit::after{opacity:.3}
+.real{background:linear-gradient(#2b2d35,#111217)!important}
+.real .w{background:linear-gradient(#fffef8,#f6f0df)}
+.real .w.hit{background:linear-gradient(#efe8d3,#ddd3b8)}
+.follow.real .w.next{background:#ffe9a0}
+.b{position:absolute;top:0;height:57%;transform:translateX(-50%);z-index:2;border-radius:0 0 7px 7px;background:linear-gradient(90deg,#0c0d11,#3b3e48 22%,#23252d 78%,#0c0d11);box-shadow:inset 0 -9px 0 #4b4f5b,0 4px 5px rgba(0,0,0,.45)}
+.b.hit{box-shadow:inset 0 -4px 0 #4b4f5b}
 /* xylophone: bars get shorter, with two pegs */
-.xylo .k{align-self:center;height:calc(100% - var(--i)*6%);border-radius:14px;
- background:radial-gradient(circle at 50% 24px,#fff 0 6px,transparent 7px),radial-gradient(circle at 50% calc(100% - 26px),#fff 0 6px,transparent 7px),var(--c)}
+.xylo{align-items:center}
+.xylo .k{flex:1;height:calc(100% - var(--i)*3.6%);border-radius:10px;box-shadow:inset 0 -8px 0 rgba(0,0,0,.18),inset 0 3px 0 rgba(255,255,255,.4);
+ background:radial-gradient(circle at 50% 20px,#fff 0 5px,transparent 6px),radial-gradient(circle at 50% calc(100% - 22px),#fff 0 5px,transparent 6px),var(--c)}
 /* steel pan and drums: round pads */
-.round{grid-template-columns:repeat(4,1fr)!important;grid-template-rows:repeat(2,minmax(0,1fr))}
-.round .k{border-radius:999px}
-.pan{background:#9fb1c0!important}
-.pan .k{border-radius:50%;box-shadow:inset 0 10px 18px rgba(0,0,0,.28),inset 0 -5px 0 rgba(255,255,255,.35)}
-.drum .k{border:7px solid var(--cream);box-shadow:inset 0 0 0 5px rgba(0,0,0,.16)}
-@media (orientation:portrait){.round{grid-template-columns:repeat(2,1fr)!important;grid-template-rows:repeat(4,minmax(0,1fr))}}
+#keys.round{display:grid;gap:6px;grid-template-columns:repeat(5,1fr);grid-auto-rows:minmax(0,1fr)}
+#keys.pan{background:#9fb1c0}
+.pan .k{border-radius:50%;box-shadow:inset 0 9px 16px rgba(0,0,0,.28),inset 0 -5px 0 rgba(255,255,255,.35)}
+#keys.drum{grid-template-columns:repeat(6,1fr)}
+.drum .k{border-radius:999px;border:6px solid var(--cream);box-shadow:inset 0 0 0 4px rgba(0,0,0,.16);padding:4px;display:grid;place-items:center}
+.drum .k svg{max-width:62px}
+@media (orientation:portrait){
+ .keys{flex-direction:column;gap:12px!important}.oct{flex:1!important}
+ .xylo{flex-direction:column}.xylo .k{height:auto;width:calc(100% - var(--i)*3.6%);
+  background:radial-gradient(circle at 20px 50%,#fff 0 5px,transparent 6px),radial-gradient(circle at calc(100% - 20px) 50%,#fff 0 5px,transparent 6px),var(--c)}
+ #keys.round{grid-template-columns:repeat(3,1fr)}
+ #bar{display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:54px;height:auto}#bar button{max-width:none}#bar .gap{display:none}}
 /* follow the light */
-.follow .k{opacity:.38}
-.follow .k.next{opacity:1;z-index:1;outline:6px solid #fff;animation:glow 1.5s ease-in-out infinite}
-@keyframes glow{50%{box-shadow:inset 0 -14px 0 rgba(0,0,0,.2),0 0 30px 10px #fff}}
-.follow .k.hit{opacity:1}
-#songs{position:fixed;inset:0;background:var(--case);z-index:5;display:grid;gap:12px;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(0,1fr));
+.follow .k{filter:brightness(.45) saturate(.7)}
+.follow.real .k{filter:brightness(.78)}
+.follow .k.next{filter:none!important;z-index:1;outline:5px solid #fff;outline-offset:-1px;animation:glow 1.5s ease-in-out infinite}
+.follow .b.next{z-index:3;background:var(--gold)}
+@keyframes glow{50%{box-shadow:inset 0 -9px 0 rgba(0,0,0,.18),0 0 28px 10px #fff}}
+.follow .k.hit{filter:none!important}
+#songs{position:fixed;inset:0;background:var(--case);z-index:5;display:grid;gap:12px;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,minmax(0,1fr));
  padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 #songs button{background:var(--cream);border-radius:22px;padding:10px;min-height:0;display:grid;place-items:center;overflow:hidden}
 #songs svg{max-width:150px;max-height:100%}
-@media (orientation:portrait){#songs{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,minmax(0,1fr))}}
+@media (orientation:portrait){#songs{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(5,minmax(0,1fr))}}
 #stars{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
 #stars svg{position:absolute;width:64px;height:64px;animation:up 2.4s ease-out both}
 @keyframes up{from{transform:translateY(40px) scale(.3);opacity:0}30%{opacity:1}to{transform:translateY(-120px) scale(1.1);opacity:0}}
-@media (prefers-reduced-motion:reduce){.follow .k.next{animation:none;box-shadow:0 0 22px 8px #fff}#stars svg{animation-duration:3s}}
+@media (prefers-reduced-motion:reduce){.follow .k.next{animation:none}#stars svg{animation-duration:3s}}
 </style></head><body>
 <div id="bar">
- <button data-inst="piano" aria-label="Piano"></button>
+ <button data-inst="color" aria-label="Colour piano"></button>
+ <button data-inst="piano" aria-label="Real piano"></button>
  <button data-inst="xylo" aria-label="Xylophone"></button>
  <button data-inst="pan" aria-label="Steel pan"></button>
+ <button data-inst="guitar" aria-label="Guitar"></button>
+ <button data-inst="flute" aria-label="Flute"></button>
+ <button data-inst="trumpet" aria-label="Trumpet"></button>
  <button data-inst="drum" aria-label="Drums"></button>
  <span class="gap"></span>
  <button id="song" aria-label="Songs"></button>
@@ -76,26 +102,36 @@ svg{display:block;width:100%;height:100%;pointer-events:none}
 <script>
 'use strict';
 const $=s=>document.querySelector(s), svg=(b,v='0 0 48 48')=>`<svg viewBox="${v}" aria-hidden="true">${b}</svg>`;
-const COL=['#e5383b','#f77f1e','#f9c80e','#43aa4b','#22b8cf','#2f6fe0','#7b4bd1','#ec5fa5'];
-const NAMES=['C','D','E','F','G','A','B','high C'], DRUMS=['Big drum','Snare','Low tom','High tom','Shaker','Clap','Wood block','Cymbal'];
+const COL=['#e5383b','#f77f1e','#f9c80e','#43aa4b','#22b8cf','#2f6fe0','#9b4bd1'];
+const WHITE=[0,2,4,5,7,9,11,12,14,16,17,19,21,23,24]; // notes are counted in half steps up from middle C
+const NAMES=['C','C sharp','D','D sharp','E','F','F sharp','G','G sharp','A','B flat','B'];
+const DRUMS=['Big drum','Snare drum','Low tom','High tom','Low bongo','High bongo','Cymbal','Clap','Shaker','Wood block','Cowbell','Triangle'];
 const STAR='<path d="M24 4l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 19l14-2z" fill="#ffc21a" stroke="#d98e00" stroke-width="2" stroke-linejoin="round"/>';
 const ICON={
+color:'<rect x="3" y="9" width="42" height="30" rx="5" fill="#0f2438"/><path d="M6 12h6v24H6z" fill="#e5383b"/><path d="M13.500 12h6v24h-6z" fill="#f9c80e"/><path d="M21 12h6v24h-6z" fill="#43aa4b"/><path d="M28.500 12h6v24h-6z" fill="#2f6fe0"/><path d="M36 12h6v24h-6z" fill="#ec5fa5"/>',
 piano:'<rect x="4" y="9" width="40" height="30" rx="4" fill="#23262f"/><path d="M7 14h8v22H7zM16.500 14h7v22h-7zM25 14h7v22h-7zM33.500 14H41v22h-7.500z" fill="#fff"/><path d="M13 14h5v12h-5zM21.700 14h5v12h-5zM30.500 14h5v12h-5z" fill="#23262f"/>',
 xylo:'<path d="M3 15l42 6M3 35l42-6" stroke="#8a5a2b" stroke-width="3"/><rect x="5" y="8" width="7" height="33" rx="3" fill="#e5383b"/><rect x="14" y="11" width="7" height="27" rx="3" fill="#f9c80e"/><rect x="23" y="14" width="7" height="21" rx="3" fill="#43aa4b"/><rect x="32" y="16" width="7" height="17" rx="3" fill="#2f6fe0"/><path d="M44 5L27 22" stroke="#8a5a2b" stroke-width="2.500"/><circle cx="26" cy="23" r="4" fill="#e5383b"/>',
 pan:'<path d="M5 19v14c0 5 9 9 19 9s19-4 19-9V19z" fill="#71889a"/><ellipse cx="24" cy="19" rx="20" ry="11" fill="#c9d6df" stroke="#4e6272" stroke-width="2"/><ellipse cx="15" cy="18" rx="5" ry="3" fill="#8ea3b2"/><ellipse cx="25" cy="14" rx="5" ry="2.500" fill="#8ea3b2"/><ellipse cx="34" cy="19" rx="5" ry="3" fill="#8ea3b2"/><ellipse cx="24" cy="24" rx="5" ry="3" fill="#8ea3b2"/>',
 drum:'<path d="M6 21v14c0 4 8 7 18 7s18-3 18-7V21z" fill="#e5383b"/><path d="M8 24l8 16 8-14 8 14 8-16" fill="none" stroke="#ffd24a" stroke-width="2"/><ellipse cx="24" cy="20" rx="18" ry="7" fill="#fff6df" stroke="#b3202a" stroke-width="2"/><path d="M8 5l15 13M41 5L28 18" stroke="#8a5a2b" stroke-width="3" stroke-linecap="round"/>',
+guitar:'<path d="M44 4l-19 19" stroke="#6b3f1d" stroke-width="5" stroke-linecap="round"/><path d="M27 17c-5-4-11-1-12 4-1 4-3 4-6 6-6 4-6 11-1 15s12 4 15-2c2-3 2-5 6-6 6-2 7-10-2-17z" fill="#e08a3c" stroke="#8a4b1d" stroke-width="2"/><circle cx="20" cy="29" r="4" fill="#4a2a12"/><path d="M41 6L13 35" stroke="#fff6df" stroke-width="1.300"/>',
+flute:'<path d="M6 42L42 6" stroke="#7d8fa0" stroke-width="8" stroke-linecap="round"/><path d="M7 40L40 7" stroke="#dbe5ec" stroke-width="3" stroke-linecap="round"/><g fill="#3c4b59"><circle cx="35" cy="13" r="2.600"/><circle cx="26" cy="22" r="2.200"/><circle cx="21" cy="27" r="2.200"/><circle cx="16" cy="32" r="2.200"/><circle cx="11" cy="37" r="2.200"/></g>',
+trumpet:'<path d="M5 20h26" stroke="#d99a00" stroke-width="5" stroke-linecap="round"/><path d="M29 20c8 0 11-4 15-11v22c-4-7-7-11-15-11z" fill="#ffc21a" stroke="#d99a00" stroke-width="2" stroke-linejoin="round"/><rect x="11" y="20" width="18" height="14" rx="6" fill="none" stroke="#d99a00" stroke-width="4"/><path d="M15 12v18M20 12v18M25 12v18" stroke="#ffc21a" stroke-width="3" stroke-linecap="round"/>',
 song:'<path d="M18 35V11l20-5v23" fill="none" stroke="#2f6fe0" stroke-width="4" stroke-linejoin="round"/><ellipse cx="13" cy="36" rx="6" ry="5" fill="#2f6fe0"/><ellipse cx="33" cy="30" rx="6" ry="5" fill="#2f6fe0"/>',
 stop:'<path d="M13 13l22 22M35 13L13 35" stroke="#e5383b" stroke-width="7" stroke-linecap="round"/>',
 play:'<path d="M15 8l25 16-25 16z" fill="#2c9a45" stroke="#2c9a45" stroke-width="4" stroke-linejoin="round"/>'};
-// [picture, name, notes]. Notes 0-7 are C D E F G A B C. All are old public-domain tunes.
+// [picture, name, notes]. 0-7 are C D E F G A B C, 8 is high D, b is the black key B flat. All are old public-domain tunes.
 const SONGS=[
 [STAR,'Twinkle Twinkle Little Star','00445543322110 4433221 4433221 0044554 3322110'],
 ['<ellipse cx="25" cy="27" rx="15" ry="11" fill="#fff" stroke="#9aa3ad" stroke-width="2"/><circle cx="17" cy="19" r="5" fill="#fff"/><circle cx="26" cy="17" r="6" fill="#fff"/><circle cx="34" cy="20" r="5" fill="#fff"/><path d="M17 37v6M33 37v6" stroke="#23262f" stroke-width="4" stroke-linecap="round"/><ellipse cx="10" cy="21" rx="6" ry="7" fill="#3a3f4b"/><circle cx="8.500" cy="19" r="1.600" fill="#fff"/><path d="M14 16l6-2" stroke="#3a3f4b" stroke-width="4" stroke-linecap="round"/>','Mary Had a Little Lamb','2101222 111 244 2101222211210'],
 ['<path d="M4 27h40c-2 8-7 12-12 12H16C11 39 6 35 4 27z" fill="#c4622d"/><path d="M34 8L18 36" stroke="#8a5a2b" stroke-width="3" stroke-linecap="round"/><ellipse cx="17" cy="38" rx="3.500" ry="6" transform="rotate(30 17 38)" fill="#e0a868"/><path d="M2 43q5-4 11 0t11 0 11 0 11 0" fill="none" stroke="#22b8cf" stroke-width="3"/>','Row Row Row Your Boat','00012 21234 777444222000 43210'],
 ['<circle cx="24" cy="25" r="17" fill="#f7a1b5"/><path d="M9 14L8 4l10 6zM39 14l1-10-10 6z" fill="#ec7f9a"/><ellipse cx="24" cy="29" rx="8" ry="6" fill="#ec7f9a"/><circle cx="21" cy="29" r="1.800" fill="#7a2b40"/><circle cx="27" cy="29" r="1.800" fill="#7a2b40"/><circle cx="17" cy="20" r="2.200" fill="#23262f"/><circle cx="31" cy="20" r="2.200" fill="#23262f"/>','Old MacDonald','3330110 55443 03330110 55443'],
 ['<path d="M24 5c-9 0-12 8-12 16 0 9-3 11-6 14h36c-3-3-6-5-6-14 0-8-3-16-12-16z" fill="#ffc21a" stroke="#d98e00" stroke-width="2"/><circle cx="24" cy="39" r="5" fill="#d98e00"/><path d="M24 6l-9-4v8zM24 6l9-4v8z" fill="#e5383b"/>','Jingle Bells','222 222 24012 33333222 211214 222 222 24012 333332222 44310'],
-['<path d="M2 32h44" stroke="#8a5a2b" stroke-width="5"/><path d="M11 40V12M37 40V12" stroke="#e5383b" stroke-width="5"/><path d="M2 26Q9 22 11 12q13 24 26 0 2 10 9 14" fill="none" stroke="#e5383b" stroke-width="2.500"/><path d="M2 43q5-4 11 0t11 0 11 0 11 0" fill="none" stroke="#22b8cf" stroke-width="3"/>','London Bridge','4543234 123 234 4543234 1420']
-].map(([pic,name,n])=>({pic,name,notes:[...n.replace(/\s/g,'')].map(Number)}));
+['<path d="M2 32h44" stroke="#8a5a2b" stroke-width="5"/><path d="M11 40V12M37 40V12" stroke="#e5383b" stroke-width="5"/><path d="M2 26Q9 22 11 12q13 24 26 0 2 10 9 14" fill="none" stroke="#e5383b" stroke-width="2.500"/><path d="M2 43q5-4 11 0t11 0 11 0 11 0" fill="none" stroke="#22b8cf" stroke-width="3"/>','London Bridge','4543234 123 234 4543234 1420'],
+['<path d="M8 25h32v17H8z" fill="#f7a1c4"/><path d="M8 25h32v5q-4 6-8 0-4 6-8 0-4 6-8 0-4 6-8 0z" fill="#fff"/><path d="M16 25V14M24 25V14M32 25V14" stroke="#2f6fe0" stroke-width="3"/><path d="M16 5q5 6 0 8-5-2 0-8zM24 5q5 6 0 8-5-2 0-8zM32 5q5 6 0 8-5-2 0-8z" fill="#f77f1e"/><path d="M4 43h40" stroke="#9aa3ad" stroke-width="3" stroke-linecap="round"/>','Happy Birthday','001032 001043 0075321 bb5343'],
+['<path d="M4 38h40" stroke="#43aa4b" stroke-width="5" stroke-linecap="round"/><path d="M11 35a13 13 0 0126 0z" fill="#ffc21a"/><path d="M24 17V7M11 22L5 15M37 22l6-7M6 31l-4-1M42 31l4-1" stroke="#f77f1e" stroke-width="3.500" stroke-linecap="round"/>','Are You Sleeping, Brother John','34533453 5b75b7 787b53787b53 303303'],
+['<circle cx="24" cy="24" r="19" fill="#ffc21a" stroke="#d98e00" stroke-width="2"/><circle cx="17" cy="19" r="2.800" fill="#23262f"/><circle cx="31" cy="19" r="2.800" fill="#23262f"/><path d="M13 27q11 14 22 0z" fill="#fff" stroke="#23262f" stroke-width="2.500" stroke-linejoin="round"/>','Ode to Joy','223443210012211 223443210012100'],
+['<ellipse cx="24" cy="29" rx="7" ry="13" fill="#ffc21a"/><path d="M17 25h14M17 31h14M19 37h10" stroke="#23262f" stroke-width="3"/><circle cx="24" cy="14" r="6" fill="#23262f"/><ellipse cx="11" cy="23" rx="9" ry="5" transform="rotate(20 11 23)" fill="#bfe9f5" stroke="#22b8cf" stroke-width="1.500"/><ellipse cx="37" cy="23" rx="9" ry="5" transform="rotate(-20 37 23)" fill="#bfe9f5" stroke="#22b8cf" stroke-width="1.500"/>','Buzzing Bee','422 311 0123444 422 311 02442 1111123 2222234 422 311 02440']
+].map(([pic,name,n])=>({pic,name,notes:[...n.replace(/\s/g,'')].map(c=>c==='b'?10:WHITE[c])}));
 
 /* ---------- sound: every note is worked out here, no sound files ---------- */
 if(navigator.audioSession)try{navigator.audioSession.type='playback'}catch(e){}
@@ -105,7 +141,7 @@ comp.threshold.value=-16;comp.ratio.value=8;vol.gain.value=.62;vol.connect(comp)
 const wake=()=>{if(AC.state!=='running')AC.resume().catch(()=>{})};
 ['pointerdown','pointerup','touchend','click'].forEach(e=>addEventListener(e,wake,{passive:true,capture:true}));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
-const HZ=[0,2,4,5,7,9,11,12].map(n=>261.626*2**(n/12));
+const hz=n=>261.626*2**(n/12);
 function tone(sec,parts,noise=0,nd=.01){ // parts: [hz, level, decay seconds, attack seconds]
  const N=sec*SR|0,d=new Float32Array(N);
  for(const [f,a,dec,at=.002] of parts){ if(f>SR*.45)continue;
@@ -119,32 +155,63 @@ function hit(sec,fn,peak){const N=sec*SR|0,d=new Float32Array(N);for(let i=0;i<N
 const rnd=()=>Math.random()*2-1, thump=(f0,f1,k,dec)=>t=>Math.sin(2*Math.PI*(f1*t+(f0-f1)*(1-Math.exp(-k*t))/k))*Math.exp(-t/dec);
 const bright=()=>{let p=0;return()=>{const n=rnd(),o=n-p;p=n;return o}};
 const MAKE={
- piano:i=>{const f=HZ[i],p=[];for(let n=1;n<=9;n++){const h=f*n*Math.sqrt(1+.0004*n*n),a=[1,.62,.36,.26,.15,.1,.06,.04,.03][n-1],d=1.1/(1+.38*(n-1));p.push([h,a*.6,d],[h*1.0009,a*.4,d*1.5])}return tone(2.600,p,.12,.006)},
- xylo:i=>{const f=HZ[i]*2;return tone(1.100,[[f,1,.22,.001],[f*3,.35,.07,.001],[f*6.200,.12,.03,.001]],.1,.004)},
- pan:i=>{const f=HZ[i];return tone(1.900,[[f,1,.5,.004],[f*1.003,.3,.6,.006],[f*2,.75,.32,.014],[f*3,.24,.2,.012],[f*4.020,.16,.12,.006],[f*5.050,.06,.08,.004]],.05,.004)},
+ piano:n=>{const f=hz(n),p=[];for(let n=1;n<=9;n++){const h=f*n*Math.sqrt((1+.0004*n*n)/1.0004),a=[1,.62,.36,.26,.15,.1,.06,.04,.03][n-1],d=1.1/(1+.38*(n-1));p.push([h,a*.6,d],[h*1.0009,a*.4,d*1.5])}return tone(2.600,p,.12,.006)},
+ xylo:n=>{const f=hz(n)*2;return tone(1.100,[[f,1,.22,.001],[f*3,.35,.07,.001],[f*6.200,.12,.03,.001]],.1,.004)},
+ pan:n=>{const f=hz(n);return tone(1.900,[[f,1,.5,.004],[f*1.003,.3,.6,.006],[f*2,.75,.32,.014],[f*3,.24,.2,.012],[f*4.020,.16,.12,.006],[f*5.050,.06,.08,.004]],.05,.004)},
+ // plucked string: a short burst of noise going round and round a loop
+ guitar:n=>{const f=hz(n-12),L=Math.floor(SR/f+.5),r=new Float32Array(L);let q=0;for(let i=0;i<L;i++)r[i]=q=.55*q+.45*rnd();
+  const N=2.200*SR|0,d=new Float32Array(N);let j=0,dc=0;for(let i=0;i<N;i++){const x=r[j],k=(j+1)%L;r[j]=.4985*(x+r[k]);j=k;dc+=.002*(x-dc);d[i]=x-dc}
+  const b=finish(d);b.fix=f/(SR/(L-.5));return b},
+ flute:n=>{const f=hz(n+12);let p=0,z=0;return hit(1.100,t=>{p+=2*Math.PI*f*(1+.004*Math.min(1,t*2)*Math.sin(33*t))/SR;z+=.12*(rnd()-z);
+  return (Math.sin(p)+.22*Math.sin(2*p)+.06*Math.sin(3*p)+.16*z)*Math.min(1,t/.05)*Math.min(1,(1.100-t)/.35)},.6)},
+ trumpet:n=>{const f=hz(n);let p=0;return hit(.95,t=>{p+=2*Math.PI*f*(1-.012*Math.exp(-t/.02)+.003*Math.min(1,t*2)*Math.sin(34*t))/SR;
+  const e=Math.min(1,t/.045)*(.75+.25*Math.exp(-t/.15))*Math.min(1,(.95-t)/.25),g=.42+.33*e;let y=0,a=1;for(let h=1;h<=9&&f*h<SR*.4;h++){y+=a*Math.sin(h*p);a*=g}return y*e},.55)},
  drum:i=>{const b=bright();return [
   ()=>hit(.5,thump(150,48,30,.13),.95),
   ()=>hit(.3,t=>.5*Math.sin(1194*t)*Math.exp(-t/.05)+.6*rnd()*Math.exp(-t/.07),.6),
   ()=>hit(.7,thump(170,95,18,.17),.85),
   ()=>hit(.6,thump(290,185,18,.14),.8),
-  ()=>hit(.2,t=>b()*Math.min(1,t/.02)*Math.exp(-t/.035),.35),
+  ()=>hit(.4,thump(330,262,40,.09),.7),
+  ()=>hit(.3,thump(500,410,40,.06),.65),
+  ()=>hit(1.300,t=>b()*Math.exp(-t/.3),.32),
   ()=>hit(.25,t=>rnd()*(t<.024?Math.exp(-(t%.008)/.003):Math.exp(-(t-.024)/.04)),.5),
+  ()=>hit(.2,t=>b()*Math.min(1,t/.02)*Math.exp(-t/.035),.35),
   ()=>hit(.2,t=>(Math.sin(5340*t)+.5*Math.sin(8100*t))*Math.exp(-t/.025),.55),
-  ()=>hit(1.300,t=>b()*Math.exp(-t/.3),.32)][i]()}};
-const BUF={};const buf=(k,i)=>(BUF[k]??=[])[i]??=MAKE[k](i);
-// get the notes ready a few at a time so the screen never freezes
-(async()=>{for(const k of ['piano','xylo','pan','drum'])for(let i=0;i<8;i++){buf(k,i);await new Promise(r=>setTimeout(r))}window.ready=true})();
-function sound(k,i,level=1){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf(k,i);g.gain.value=level;s.connect(g).connect(vol);s.start();window.played=(window.played||0)+1}
+  ()=>hit(.4,t=>(Math.tanh(3*Math.sin(3530*t))+.7*Math.tanh(3*Math.sin(5310*t)))*(.6*Math.exp(-t/.02)+.4*Math.exp(-t/.1)),.38),
+  ()=>hit(1.500,t=>(Math.sin(13200*t)+.5*Math.sin(20900*t)+.3*Math.sin(29700*t))*Math.exp(-t/.4),.25)][i]()}};
+// one recording for every three notes, sped up or slowed down a little for the ones between
+const BUF={};const buf=(k,i)=>(BUF[k]??=[])[i]??=MAKE[k](i), near=n=>Math.round(n/3)*3;
+(async()=>{for(const k of ['piano','drum','xylo','pan','guitar','flute','trumpet'])for(let i=0;i<(k==='drum'?12:25);i+=k==='drum'?1:3){buf(k,i);await new Promise(r=>setTimeout(r))}window.ready=true})();
+function sound(k,n,level=1){if(k==='color')k='piano';const s=AC.createBufferSource(),g=AC.createGain(),i=k==='drum'?n:near(n),b=buf(k,i);s.buffer=b;if(k!=='drum')s.playbackRate.value=2**((n-i)/12)*(b.fix||1);
+ g.gain.value=level;s.connect(g).connect(vol);s.start();window.played=(window.played||0)+1}
 
 /* ---------- keys ---------- */
-let inst='piano',song=null,pos=0,tune=[],fresh=true,last=0,timers=[];
-const box=$('#keys');
-box.innerHTML=COL.map((c,i)=>`<button class="k" data-i="${i}" style="--c:${c};--i:${i}"></button>`).join('');
-const K=[...box.children];
-const flash=(i,ms=170)=>{const e=K[i];e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit');clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove('hit'),ms)};
-function setInst(k){inst=k;box.className=({piano:'piano',xylo:'xylo',pan:'round pan',drum:'round drum'})[k]+(song?' follow':'');
- document.querySelectorAll('[data-inst]').forEach(b=>{b.classList.toggle('on',b.dataset.inst===k);b.setAttribute('aria-pressed',b.dataset.inst===k)});
- K.forEach((e,i)=>e.setAttribute('aria-label',(k==='drum'?DRUMS:NAMES)[i]))}
+let inst='color',song=null,pos=0,tune=[],fresh=true,last=0,timers=[];
+const box=$('#keys'), K=new Map();
+const KIND={color:'big',piano:'keys real',xylo:'xylo',pan:'round pan',drum:'round drum'}, kind=k=>KIND[k]||'keys';
+const key=(n,c,css,name,pic='')=>`<button class="k ${c}" data-i="${n}" style="${css}" aria-label="${name}">${pic}</button>`;
+const tint=j=>`--c:${COL[j%7]};--i:${j}`, name=n=>(n>11?'high ':'')+NAMES[n%12];
+const DP=[ICON.drum,'<ellipse cx="24" cy="17" rx="18" ry="8" fill="#fff6df" stroke="#23262f" stroke-width="2"/><path d="M6 18v12c0 4 8 8 18 8s18-4 18-8V18c0 4-8 8-18 8S6 22 6 18z" fill="#dbe5ec" stroke="#23262f" stroke-width="2"/>',
+'<path d="M8 16v18c0 4 7 8 16 8s16-4 16-8V16z" fill="#2f6fe0" stroke="#fff" stroke-width="2"/><ellipse cx="24" cy="16" rx="16" ry="8" fill="#fff6df" stroke="#fff" stroke-width="2"/>','<path d="M12 18v13c0 4 5 7 12 7s12-3 12-7V18z" fill="#9b4bd1" stroke="#fff" stroke-width="2"/><ellipse cx="24" cy="18" rx="12" ry="6" fill="#fff6df" stroke="#fff" stroke-width="2"/>',
+'<path d="M8 14l5 27h22l5-27z" fill="#b5652b" stroke="#fff" stroke-width="2"/><ellipse cx="24" cy="14" rx="16" ry="7" fill="#fff6df" stroke="#fff" stroke-width="2"/>','<path d="M13 17l4 20h14l4-20z" fill="#d98a45" stroke="#fff" stroke-width="2"/><ellipse cx="24" cy="17" rx="11" ry="5" fill="#fff6df" stroke="#fff" stroke-width="2"/>',
+'<path d="M24 20v24" stroke="#23262f" stroke-width="3"/><ellipse cx="24" cy="18" rx="21" ry="7" fill="#ffd24a" stroke="#a87400" stroke-width="2"/><ellipse cx="24" cy="16" rx="5" ry="3" fill="#a87400"/>',
+'<path d="M14 43c-6-6-8-14-5-17l5 4V9c0-4 5-4 5 0v13V6c0-4 5-4 5 0v16V8c0-4 5-4 5 0v15V12c0-4 5-4 5 0v19c0 6-3 9-5 12z" fill="#f2c59a" stroke="#7a4a24" stroke-width="2" stroke-linejoin="round"/>',
+'<path d="M20 28l-8 16" stroke="#6b3f1d" stroke-width="5" stroke-linecap="round"/><ellipse cx="27" cy="16" rx="11" ry="13" transform="rotate(25 27 16)" fill="#e5383b" stroke="#fff" stroke-width="2"/><path d="M18 14l18 8" stroke="#ffd24a" stroke-width="4"/>',
+'<rect x="5" y="17" width="38" height="17" rx="4" fill="#b5652b" stroke="#fff" stroke-width="2"/><path d="M10 27h28" stroke="#4a2a12" stroke-width="4" stroke-linecap="round"/>',
+'<path d="M17 12h14l8 28H9z" fill="#ffc21a" stroke="#8a5f00" stroke-width="2" stroke-linejoin="round"/><path d="M19 12V6h10v6" fill="none" stroke="#8a5f00" stroke-width="3"/>','<path d="M32 38H8L24 9l13 23" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M36 14l8 14" stroke="#23262f" stroke-width="3" stroke-linecap="round"/>'];
+function octave(from,count){const ws=WHITE.slice(from,from+count);return `<div class="oct" style="flex:${count}">`+ws.map((n,j)=>key(n,'w',tint(from+j),name(n))).join('')+
+ ws.map((n,j)=>[0,2,5,7,9].includes(n%12)&&j<count-1?key(n+1,'b',`left:${(j+1)/count*100}%;width:${62/count}%`,name(n+1)):'').join('')+'</div>'}
+// which notes each instrument has on the screen
+const has=(k,n)=>k==='color'?n<13&&WHITE.includes(n):k==='xylo'||k==='pan'?WHITE.includes(n):true;
+let shown='';
+function draw(k){if(shown===k)return;shown=k;
+ box.innerHTML=k.startsWith('keys')?octave(0,7)+octave(7,8):k==='big'?WHITE.slice(0,8).map((n,j)=>key(n,'',j===7?'--c:#ec5fa5':tint(j),name(n))).join(''):k==='round drum'?DRUMS.map((d,i)=>key(i,'',tint(i),d,svg(DP[i]))).join(''):WHITE.map((n,j)=>key(n,'',tint(j),name(n))).join('');
+ K.clear();box.querySelectorAll('.k').forEach(e=>K.set(+e.dataset.i,e))}
+const flash=(i,ms=170)=>{const e=K.get(i);if(!e)return;e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit');clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove('hit'),ms)};
+function setInst(k){inst=k;draw(kind(k));
+ if(song&&(k==='drum'||song.notes.some(n=>!K.has(n))))return endSong();
+ box.className=kind(k)+(song?' follow':'');if(song)light();
+ document.querySelectorAll('[data-inst]').forEach(b=>{b.classList.toggle('on',b.dataset.inst===k);b.setAttribute('aria-pressed',b.dataset.inst===k)})}
 function press(i){
  if(timers.length)stopPlay();
  sound(inst,i);flash(i);
@@ -156,16 +223,16 @@ function press(i){
  if(song&&i===song.notes[pos]){pos++;light()}
 }
 /* ---------- follow the light ---------- */
-let lightT;
-function light(){K.forEach(e=>e.classList.remove('next'));clearTimeout(lightT);
+let lightT;const dim=()=>K.forEach(e=>e.classList.remove('next'));
+function light(){dim();clearTimeout(lightT);
  $('#prog i').style.width=100*pos/song.notes.length+'%';
  if(pos>=song.notes.length){endSong();return party()}
- lightT=setTimeout(()=>song&&K[song.notes[pos]].classList.add('next'),pos?160:0)}
-function startSong(s){stopPlay();song=s;pos=0;if(inst==='drum')inst='piano';fresh=true;setInst(inst);$('#songs').hidden=true;$('#prog').hidden=false;songBtn();light()}
-function endSong(){song=null;clearTimeout(lightT);K.forEach(e=>e.classList.remove('next'));$('#prog').hidden=true;setInst(inst);songBtn();fresh=true}
+ lightT=setTimeout(()=>song&&K.get(song.notes[pos])?.classList.add('next'),pos?160:0)}
+function startSong(s){stopPlay();song=s;pos=0;fresh=true;if(inst==='drum'||s.notes.some(n=>!has(inst,n)))inst='piano';setInst(inst);$('#songs').hidden=true;$('#prog').hidden=false;songBtn()}
+function endSong(){song=null;clearTimeout(lightT);dim();$('#prog').hidden=true;setInst(inst);songBtn();fresh=true}
 function songBtn(){$('#song').innerHTML=svg(song?ICON.stop:ICON.song);$('#song').setAttribute('aria-label',song?'Stop the song':'Songs')}
 function party(){const S=$('#stars');S.innerHTML='';for(let n=0;n<9;n++){const e=document.createElement('div');e.innerHTML=svg(STAR);const s=e.firstChild;s.style.cssText=`left:${5+n*10}%;top:${35+(n*37%40)}%;animation-delay:${n*.09}s`;S.append(s)}
- setTimeout(()=>S.innerHTML='',3600);const k=inst;[0,2,4,7].forEach((i,n)=>setTimeout(()=>sound(k,i,.55),550+n*150))}
+ setTimeout(()=>S.innerHTML='',3600);const k=inst;[0,4,7,12].forEach((i,n)=>setTimeout(()=>sound(k,i,.55),550+n*150))}
 /* ---------- play it back ---------- */
 function stopPlay(){timers.forEach(clearTimeout);timers=[];$('#play').classList.remove('on')}
 function playBack(){if(timers.length)return stopPlay();if(!tune.length)return;if(song)endSong();fresh=true;$('#play').classList.add('on');
@@ -178,13 +245,13 @@ box.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();try
 addEventListener('pointermove',e=>{if(!down.has(e.pointerId))return;const i=at(e);if(i>=0&&i!==down.get(e.pointerId)){down.set(e.pointerId,i);press(i)}});
 ['pointerup','pointercancel'].forEach(n=>addEventListener(n,e=>down.delete(e.pointerId)));
 box.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();const k=e.target.closest('.k');if(k)press(+k.dataset.i)}});
-addEventListener('keydown',e=>{if(!e.repeat&&e.key>='1'&&e.key<='8')press(e.key-1)});
+addEventListener('keydown',e=>{if(!e.repeat&&e.key>='1'&&e.key<='8')press(inst==='drum'?e.key-1:WHITE[e.key-1])});
 ['touchmove','gesturestart','contextmenu','dblclick'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
 
-document.querySelectorAll('[data-inst]').forEach(b=>{b.innerHTML=svg(ICON[b.dataset.inst]);b.onclick=()=>{stopPlay();if(b.dataset.inst==='drum'&&song)endSong();setInst(b.dataset.inst);sound(inst,b.dataset.inst==='drum'?0:4,.6)}});
+document.querySelectorAll('[data-inst]').forEach(b=>{b.innerHTML=svg(ICON[b.dataset.inst]);b.onclick=()=>{stopPlay();setInst(b.dataset.inst);sound(inst,b.dataset.inst==='drum'?0:7,.6)}});
 $('#play').innerHTML=svg(ICON.play);$('#play').onclick=playBack;
 $('#song').onclick=()=>{stopPlay();if(song)endSong();else $('#songs').hidden=false};
 SONGS.forEach(s=>{const b=document.createElement('button');b.innerHTML=svg(s.pic);b.setAttribute('aria-label',s.name);b.onclick=()=>startSong(s);$('#songs').append(b)});
-setInst('piano');songBtn();
+setInst('color');songBtn();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>

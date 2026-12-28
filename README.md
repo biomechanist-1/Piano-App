@@ -2,7 +2,7 @@
 
 A colour piano for young children. No reading needed, no ads, and it works without internet after the first time.
 
-- **Sounds:** piano, xylophone, steel pan and drums
+- **Sounds:** colour piano (eight big keys), real piano (two octaves with black keys), xylophone, steel pan, guitar, flute, trumpet and twelve drums
 - **Songs:** pick a picture, then follow the glowing key. It waits, and there is no wrong-answer sound.
 - **Green arrow:** plays back the tune that was just made
 
