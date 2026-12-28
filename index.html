@@ -21,19 +21,19 @@ button{border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation;disp
 button:focus-visible{outline:5px solid #fff;outline-offset:-8px}
 svg{display:block;pointer-events:none}
 /* start: two big pictures. After a touch the same two become the switch */
-#pick{flex:1;display:flex;gap:14px;padding:14px;flex-direction:column}
-#pick button{flex:1;border-radius:36px;border:7px solid #23262f}
-#pick svg{height:72%;max-width:80%}
+#pick{flex:1;min-height:0;min-width:0;display:flex;gap:14px;padding:14px;flex-direction:column}
+#pick button{flex:1 1 0;position:relative;overflow:hidden;border-radius:36px;border:7px solid #23262f}
+#pick svg{position:absolute;left:10%;top:12%;width:80%;height:76%}
 [data-go=draw]{background:#ffe08a}[data-go=music]{background:#8fd3f4}
 .in #pick{flex:none;flex-direction:row;height:54px;gap:8px;padding:5px 8px}
 .in #pick button{border-radius:14px;border-width:3px;opacity:.55}
 .in #pick button.on{opacity:1;box-shadow:0 0 0 3px #fff}
-.in #pick svg{height:36px}
+.in #pick svg{left:0;top:4px;width:100%;height:calc(100% - 8px)}
 #stage{display:none;flex:1;min-height:0;min-width:0;position:relative}.in #stage{display:block}
 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden;background:#17324d}iframe.on{visibility:visible}
 @media (orientation:landscape){
  #pick{flex-direction:row}
- .in{flex-direction:row}.in #pick{flex-direction:column;width:62px;height:auto;padding:8px 5px}.in #pick svg{height:46px}
+ .in{flex-direction:row}.in #pick{flex-direction:column;width:62px;height:auto;padding:8px 5px}.in #pick svg{top:0;height:100%}
 }
 </style></head><body>
 <div id="pick">
