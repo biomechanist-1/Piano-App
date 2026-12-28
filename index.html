@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>My Piano</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#17324d">
+<meta name="description" content="A colour piano for young children: piano, xylophone, steel pan and drums.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My Piano">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light;--case:#17324d;--rim:#0f2438;--cream:#fff6df;--gold:#ffd24a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;touch-action:none}
+body{position:fixed;inset:0;background:var(--case);display:flex;flex-direction:column;gap:8px;
+ padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+[hidden]{display:none!important}
+button{border:0;padding:0;background:none;cursor:pointer;touch-action:none}
+button:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+svg{display:block;width:100%;height:100%;pointer-events:none}
+#bar{display:flex;gap:8px;height:clamp(52px,17vh,76px);flex:none;justify-content:center}
+#bar button{flex:1 1 0;max-width:96px;background:var(--cream);border-radius:16px;padding:5px;border:4px solid var(--cream)}
+#bar button.on{border-color:var(--gold);background:#fff;box-shadow:0 0 0 3px var(--gold)}
+#bar .gap{flex:0 1 20px}
+#play{background:#d8f5dd!important;border-color:#d8f5dd!important}
+#play:disabled{opacity:.35}
+#prog{height:8px;border-radius:4px;background:var(--rim);overflow:hidden;flex:none}
+#prog i{display:block;height:100%;width:0;background:var(--gold);border-radius:4px;transition:width .2s}
+#keys{flex:1;min-height:0;display:grid;gap:6px;background:var(--rim);border-radius:18px;padding:8px;grid-template-columns:repeat(8,1fr)}
+.k{position:relative;background:var(--c);border-radius:10px 10px 18px 18px;box-shadow:inset 0 -14px 0 rgba(0,0,0,.2),inset 0 3px 0 rgba(255,255,255,.4);transition:opacity .2s,filter .15s;min-width:0;min-height:0}
+.k::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#fff;opacity:0;transition:opacity .35s}
+.k.hit{transform:translateY(4px);box-shadow:inset 0 -5px 0 rgba(0,0,0,.2)}
+.k.hit::after{opacity:.6;transition:none}
+.k .pic{display:none}
+/* xylophone: bars get shorter, with two pegs */
+.xylo .k{align-self:center;height:calc(100% - var(--i)*6%);border-radius:14px;
+ background:radial-gradient(circle at 50% 24px,#fff 0 6px,transparent 7px),radial-gradient(circle at 50% calc(100% - 26px),#fff 0 6px,transparent 7px),var(--c)}
+/* steel pan and drums: round pads */
+.round{grid-template-columns:repeat(4,1fr)!important;grid-template-rows:repeat(2,minmax(0,1fr))}
+.round .k{border-radius:999px}
+.pan{background:#9fb1c0!important}
+.pan .k{border-radius:50%;box-shadow:inset 0 10px 18px rgba(0,0,0,.28),inset 0 -5px 0 rgba(255,255,255,.35)}
+.drum .k{border:7px solid var(--cream);box-shadow:inset 0 0 0 5px rgba(0,0,0,.16)}
+@media (orientation:portrait){.round{grid-template-columns:repeat(2,1fr)!important;grid-template-rows:repeat(4,minmax(0,1fr))}}
+/* follow the light */
+.follow .k{opacity:.38}
+.follow .k.next{opacity:1;z-index:1;outline:6px solid #fff;animation:glow 1.5s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:inset 0 -14px 0 rgba(0,0,0,.2),0 0 30px 10px #fff}}
+.follow .k.hit{opacity:1}
+#songs{position:fixed;inset:0;background:var(--case);z-index:5;display:grid;gap:12px;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(0,1fr));
+ padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+#songs button{background:var(--cream);border-radius:22px;padding:10px;min-height:0;display:grid;place-items:center;overflow:hidden}
+#songs svg{max-width:150px;max-height:100%}
+@media (orientation:portrait){#songs{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,minmax(0,1fr))}}
+#stars{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+#stars svg{position:absolute;width:64px;height:64px;animation:up 2.4s ease-out both}
+@keyframes up{from{transform:translateY(40px) scale(.3);opacity:0}30%{opacity:1}to{transform:translateY(-120px) scale(1.1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.follow .k.next{animation:none;box-shadow:0 0 22px 8px #fff}#stars svg{animation-duration:3s}}
+</style></head><body>
+<div id="bar">
+ <button data-inst="piano" aria-label="Piano"></button>
+ <button data-inst="xylo" aria-label="Xylophone"></button>
+ <button data-inst="pan" aria-label="Steel pan"></button>
+ <button data-inst="drum" aria-label="Drums"></button>
+ <span class="gap"></span>
+ <button id="song" aria-label="Songs"></button>
+ <button id="play" aria-label="Play my tune" disabled></button>
+</div>
+<div id="prog" hidden><i></i></div>
+<div id="keys"></div>
+<div id="songs" hidden></div>
+<div id="stars"></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), svg=(b,v='0 0 48 48')=>`<svg viewBox="${v}" aria-hidden="true">${b}</svg>`;
+const COL=['#e5383b','#f77f1e','#f9c80e','#43aa4b','#22b8cf','#2f6fe0','#7b4bd1','#ec5fa5'];
+const NAMES=['C','D','E','F','G','A','B','high C'], DRUMS=['Big drum','Snare','Low tom','High tom','Shaker','Clap','Wood block','Cymbal'];
+const STAR='<path d="M24 4l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 19l14-2z" fill="#ffc21a" stroke="#d98e00" stroke-width="2" stroke-linejoin="round"/>';
+const ICON={
+piano:'<rect x="4" y="9" width="40" height="30" rx="4" fill="#23262f"/><path d="M7 14h8v22H7zM16.500 14h7v22h-7zM25 14h7v22h-7zM33.500 14H41v22h-7.500z" fill="#fff"/><path d="M13 14h5v12h-5zM21.700 14h5v12h-5zM30.500 14h5v12h-5z" fill="#23262f"/>',
+xylo:'<path d="M3 15l42 6M3 35l42-6" stroke="#8a5a2b" stroke-width="3"/><rect x="5" y="8" width="7" height="33" rx="3" fill="#e5383b"/><rect x="14" y="11" width="7" height="27" rx="3" fill="#f9c80e"/><rect x="23" y="14" width="7" height="21" rx="3" fill="#43aa4b"/><rect x="32" y="16" width="7" height="17" rx="3" fill="#2f6fe0"/><path d="M44 5L27 22" stroke="#8a5a2b" stroke-width="2.500"/><circle cx="26" cy="23" r="4" fill="#e5383b"/>',
+pan:'<path d="M5 19v14c0 5 9 9 19 9s19-4 19-9V19z" fill="#71889a"/><ellipse cx="24" cy="19" rx="20" ry="11" fill="#c9d6df" stroke="#4e6272" stroke-width="2"/><ellipse cx="15" cy="18" rx="5" ry="3" fill="#8ea3b2"/><ellipse cx="25" cy="14" rx="5" ry="2.500" fill="#8ea3b2"/><ellipse cx="34" cy="19" rx="5" ry="3" fill="#8ea3b2"/><ellipse cx="24" cy="24" rx="5" ry="3" fill="#8ea3b2"/>',
+drum:'<path d="M6 21v14c0 4 8 7 18 7s18-3 18-7V21z" fill="#e5383b"/><path d="M8 24l8 16 8-14 8 14 8-16" fill="none" stroke="#ffd24a" stroke-width="2"/><ellipse cx="24" cy="20" rx="18" ry="7" fill="#fff6df" stroke="#b3202a" stroke-width="2"/><path d="M8 5l15 13M41 5L28 18" stroke="#8a5a2b" stroke-width="3" stroke-linecap="round"/>',
+song:'<path d="M18 35V11l20-5v23" fill="none" stroke="#2f6fe0" stroke-width="4" stroke-linejoin="round"/><ellipse cx="13" cy="36" rx="6" ry="5" fill="#2f6fe0"/><ellipse cx="33" cy="30" rx="6" ry="5" fill="#2f6fe0"/>',
+stop:'<path d="M13 13l22 22M35 13L13 35" stroke="#e5383b" stroke-width="7" stroke-linecap="round"/>',
+play:'<path d="M15 8l25 16-25 16z" fill="#2c9a45" stroke="#2c9a45" stroke-width="4" stroke-linejoin="round"/>'};
+// [picture, name, notes]. Notes 0-7 are C D E F G A B C. All are old public-domain tunes.
+const SONGS=[
+[STAR,'Twinkle Twinkle Little Star','00445543322110 4433221 4433221 0044554 3322110'],
+['<ellipse cx="25" cy="27" rx="15" ry="11" fill="#fff" stroke="#9aa3ad" stroke-width="2"/><circle cx="17" cy="19" r="5" fill="#fff"/><circle cx="26" cy="17" r="6" fill="#fff"/><circle cx="34" cy="20" r="5" fill="#fff"/><path d="M17 37v6M33 37v6" stroke="#23262f" stroke-width="4" stroke-linecap="round"/><ellipse cx="10" cy="21" rx="6" ry="7" fill="#3a3f4b"/><circle cx="8.500" cy="19" r="1.600" fill="#fff"/><path d="M14 16l6-2" stroke="#3a3f4b" stroke-width="4" stroke-linecap="round"/>','Mary Had a Little Lamb','2101222 111 244 2101222211210'],
+['<path d="M4 27h40c-2 8-7 12-12 12H16C11 39 6 35 4 27z" fill="#c4622d"/><path d="M34 8L18 36" stroke="#8a5a2b" stroke-width="3" stroke-linecap="round"/><ellipse cx="17" cy="38" rx="3.500" ry="6" transform="rotate(30 17 38)" fill="#e0a868"/><path d="M2 43q5-4 11 0t11 0 11 0 11 0" fill="none" stroke="#22b8cf" stroke-width="3"/>','Row Row Row Your Boat','00012 21234 777444222000 43210'],
+['<circle cx="24" cy="25" r="17" fill="#f7a1b5"/><path d="M9 14L8 4l10 6zM39 14l1-10-10 6z" fill="#ec7f9a"/><ellipse cx="24" cy="29" rx="8" ry="6" fill="#ec7f9a"/><circle cx="21" cy="29" r="1.800" fill="#7a2b40"/><circle cx="27" cy="29" r="1.800" fill="#7a2b40"/><circle cx="17" cy="20" r="2.200" fill="#23262f"/><circle cx="31" cy="20" r="2.200" fill="#23262f"/>','Old MacDonald','3330110 55443 03330110 55443'],
+['<path d="M24 5c-9 0-12 8-12 16 0 9-3 11-6 14h36c-3-3-6-5-6-14 0-8-3-16-12-16z" fill="#ffc21a" stroke="#d98e00" stroke-width="2"/><circle cx="24" cy="39" r="5" fill="#d98e00"/><path d="M24 6l-9-4v8zM24 6l9-4v8z" fill="#e5383b"/>','Jingle Bells','222 222 24012 33333222 211214 222 222 24012 333332222 44310'],
+['<path d="M2 32h44" stroke="#8a5a2b" stroke-width="5"/><path d="M11 40V12M37 40V12" stroke="#e5383b" stroke-width="5"/><path d="M2 26Q9 22 11 12q13 24 26 0 2 10 9 14" fill="none" stroke="#e5383b" stroke-width="2.500"/><path d="M2 43q5-4 11 0t11 0 11 0 11 0" fill="none" stroke="#22b8cf" stroke-width="3"/>','London Bridge','4543234 123 234 4543234 1420']
+].map(([pic,name,n])=>({pic,name,notes:[...n.replace(/\s/g,'')].map(Number)}));
+
+/* ---------- sound: every note is worked out here, no sound files ---------- */
+if(navigator.audioSession)try{navigator.audioSession.type='playback'}catch(e){}
+const AC=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'}), SR=AC.sampleRate;
+const comp=AC.createDynamicsCompressor(), vol=AC.createGain();
+comp.threshold.value=-16;comp.ratio.value=8;vol.gain.value=.62;vol.connect(comp).connect(AC.destination);
+const wake=()=>{if(AC.state!=='running')AC.resume().catch(()=>{})};
+['pointerdown','pointerup','touchend','click'].forEach(e=>addEventListener(e,wake,{passive:true,capture:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
+const HZ=[0,2,4,5,7,9,11,12].map(n=>261.626*2**(n/12));
+function tone(sec,parts,noise=0,nd=.01){ // parts: [hz, level, decay seconds, attack seconds]
+ const N=sec*SR|0,d=new Float32Array(N);
+ for(const [f,a,dec,at=.002] of parts){ if(f>SR*.45)continue;
+  const w=2*Math.PI*f/SR,c=2*Math.cos(w),g=Math.exp(-1/(dec*SR)),r=Math.exp(-1/(at*SR));let y1=-Math.sin(w),y2=-Math.sin(2*w),e=a,u=1;
+  for(let i=0;i<N;i++){const y=c*y1-y2;y2=y1;y1=y;d[i]+=y*e*(1-u);e*=g;u*=r}}
+ if(noise)for(let i=0;i<nd*6*SR&&i<N;i++)d[i]+=(Math.random()*2-1)*noise*Math.exp(-i/(nd*SR));
+ return finish(d)}
+function finish(d,peak=.8){let m=0;const N=d.length,f=.03*SR|0;for(const x of d)m=Math.max(m,Math.abs(x));for(let i=0;i<N;i++)d[i]*=peak/m*Math.min(1,(N-i)/f);
+ const b=AC.createBuffer(1,N,SR);b.copyToChannel(d,0);return b}
+function hit(sec,fn,peak){const N=sec*SR|0,d=new Float32Array(N);for(let i=0;i<N;i++)d[i]=fn(i/SR);return finish(d,peak)}
+const rnd=()=>Math.random()*2-1, thump=(f0,f1,k,dec)=>t=>Math.sin(2*Math.PI*(f1*t+(f0-f1)*(1-Math.exp(-k*t))/k))*Math.exp(-t/dec);
+const bright=()=>{let p=0;return()=>{const n=rnd(),o=n-p;p=n;return o}};
+const MAKE={
+ piano:i=>{const f=HZ[i],p=[];for(let n=1;n<=9;n++){const h=f*n*Math.sqrt(1+.0004*n*n),a=[1,.62,.36,.26,.15,.1,.06,.04,.03][n-1],d=1.1/(1+.38*(n-1));p.push([h,a*.6,d],[h*1.0009,a*.4,d*1.5])}return tone(2.600,p,.12,.006)},
+ xylo:i=>{const f=HZ[i]*2;return tone(1.100,[[f,1,.22,.001],[f*3,.35,.07,.001],[f*6.200,.12,.03,.001]],.1,.004)},
+ pan:i=>{const f=HZ[i];return tone(1.900,[[f,1,.5,.004],[f*1.003,.3,.6,.006],[f*2,.75,.32,.014],[f*3,.24,.2,.012],[f*4.020,.16,.12,.006],[f*5.050,.06,.08,.004]],.05,.004)},
+ drum:i=>{const b=bright();return [
+  ()=>hit(.5,thump(150,48,30,.13),.95),
+  ()=>hit(.3,t=>.5*Math.sin(1194*t)*Math.exp(-t/.05)+.6*rnd()*Math.exp(-t/.07),.6),
+  ()=>hit(.7,thump(170,95,18,.17),.85),
+  ()=>hit(.6,thump(290,185,18,.14),.8),
+  ()=>hit(.2,t=>b()*Math.min(1,t/.02)*Math.exp(-t/.035),.35),
+  ()=>hit(.25,t=>rnd()*(t<.024?Math.exp(-(t%.008)/.003):Math.exp(-(t-.024)/.04)),.5),
+  ()=>hit(.2,t=>(Math.sin(5340*t)+.5*Math.sin(8100*t))*Math.exp(-t/.025),.55),
+  ()=>hit(1.300,t=>b()*Math.exp(-t/.3),.32)][i]()}};
+const BUF={};const buf=(k,i)=>(BUF[k]??=[])[i]??=MAKE[k](i);
+// get the notes ready a few at a time so the screen never freezes
+(async()=>{for(const k of ['piano','xylo','pan','drum'])for(let i=0;i<8;i++){buf(k,i);await new Promise(r=>setTimeout(r))}window.ready=true})();
+function sound(k,i,level=1){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf(k,i);g.gain.value=level;s.connect(g).connect(vol);s.start();window.played=(window.played||0)+1}
+
+/* ---------- keys ---------- */
+let inst='piano',song=null,pos=0,tune=[],fresh=true,last=0,timers=[];
+const box=$('#keys');
+box.innerHTML=COL.map((c,i)=>`<button class="k" data-i="${i}" style="--c:${c};--i:${i}"></button>`).join('');
+const K=[...box.children];
+const flash=(i,ms=170)=>{const e=K[i];e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit');clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove('hit'),ms)};
+function setInst(k){inst=k;box.className=({piano:'piano',xylo:'xylo',pan:'round pan',drum:'round drum'})[k]+(song?' follow':'');
+ document.querySelectorAll('[data-inst]').forEach(b=>{b.classList.toggle('on',b.dataset.inst===k);b.setAttribute('aria-pressed',b.dataset.inst===k)});
+ K.forEach((e,i)=>e.setAttribute('aria-label',(k==='drum'?DRUMS:NAMES)[i]))}
+function press(i){
+ if(timers.length)stopPlay();
+ sound(inst,i);flash(i);
+ const now=performance.now();
+ if(fresh){tune=[];fresh=false}
+ // long pauses are shortened so his tune never seems to have stopped
+ if(tune.length<600)tune.push([tune.length?Math.min(now-last,1500):0,inst,i]);
+ last=now;$('#play').disabled=false;
+ if(song&&i===song.notes[pos]){pos++;light()}
+}
+/* ---------- follow the light ---------- */
+let lightT;
+function light(){K.forEach(e=>e.classList.remove('next'));clearTimeout(lightT);
+ $('#prog i').style.width=100*pos/song.notes.length+'%';
+ if(pos>=song.notes.length){endSong();return party()}
+ lightT=setTimeout(()=>song&&K[song.notes[pos]].classList.add('next'),pos?160:0)}
+function startSong(s){stopPlay();song=s;pos=0;if(inst==='drum')inst='piano';fresh=true;setInst(inst);$('#songs').hidden=true;$('#prog').hidden=false;songBtn();light()}
+function endSong(){song=null;clearTimeout(lightT);K.forEach(e=>e.classList.remove('next'));$('#prog').hidden=true;setInst(inst);songBtn();fresh=true}
+function songBtn(){$('#song').innerHTML=svg(song?ICON.stop:ICON.song);$('#song').setAttribute('aria-label',song?'Stop the song':'Songs')}
+function party(){const S=$('#stars');S.innerHTML='';for(let n=0;n<9;n++){const e=document.createElement('div');e.innerHTML=svg(STAR);const s=e.firstChild;s.style.cssText=`left:${5+n*10}%;top:${35+(n*37%40)}%;animation-delay:${n*.09}s`;S.append(s)}
+ setTimeout(()=>S.innerHTML='',3600);const k=inst;[0,2,4,7].forEach((i,n)=>setTimeout(()=>sound(k,i,.55),550+n*150))}
+/* ---------- play it back ---------- */
+function stopPlay(){timers.forEach(clearTimeout);timers=[];$('#play').classList.remove('on')}
+function playBack(){if(timers.length)return stopPlay();if(!tune.length)return;if(song)endSong();fresh=true;$('#play').classList.add('on');
+ let t=150;const back=inst;tune.forEach(([d,k,i])=>{t+=d;timers.push(setTimeout(()=>{if(inst!==k)setInst(k);sound(k,i);flash(i)},t))});
+ timers.push(setTimeout(()=>{stopPlay();setInst(back)},t+500))}
+
+/* ---------- touch: many fingers, and sliding across ---------- */
+const down=new Map(), at=e=>{const k=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('.k');return k?+k.dataset.i:-1};
+box.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();try{e.target.releasePointerCapture(e.pointerId)}catch(_){}const i=at(e);down.set(e.pointerId,i);if(i>=0)press(i)});
+addEventListener('pointermove',e=>{if(!down.has(e.pointerId))return;const i=at(e);if(i>=0&&i!==down.get(e.pointerId)){down.set(e.pointerId,i);press(i)}});
+['pointerup','pointercancel'].forEach(n=>addEventListener(n,e=>down.delete(e.pointerId)));
+box.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();const k=e.target.closest('.k');if(k)press(+k.dataset.i)}});
+addEventListener('keydown',e=>{if(!e.repeat&&e.key>='1'&&e.key<='8')press(e.key-1)});
+['touchmove','gesturestart','contextmenu','dblclick'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
+
+document.querySelectorAll('[data-inst]').forEach(b=>{b.innerHTML=svg(ICON[b.dataset.inst]);b.onclick=()=>{stopPlay();if(b.dataset.inst==='drum'&&song)endSong();setInst(b.dataset.inst);sound(inst,b.dataset.inst==='drum'?0:4,.6)}});
+$('#play').innerHTML=svg(ICON.play);$('#play').onclick=playBack;
+$('#song').onclick=()=>{stopPlay();if(song)endSong();else $('#songs').hidden=false};
+SONGS.forEach(s=>{const b=document.createElement('button');b.innerHTML=svg(s.pic);b.setAttribute('aria-label',s.name);b.onclick=()=>startSong(s);$('#songs').append(b)});
+setInst('piano');songBtn();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
