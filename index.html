@@ -43,12 +43,13 @@ iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidd
 <div id="stage"></div>
 <script>
 'use strict';
+let now='';
 const stage=document.getElementById('stage'), F={}, NAME={draw:'Drawing',music:'Music'};
 // each side stays open behind the other, so his picture and his tune are still there when he comes back
-const load=k=>F[k]??=(()=>{const f=document.createElement('iframe');f.src=k+'/index.html';f.title=NAME[k];f.allow='microphone; autoplay; fullscreen';stage.append(f);return f})();
+const load=k=>F[k]??=(()=>{const f=document.createElement('iframe');f.src=k+'/index.html';f.title=NAME[k];f.allow='microphone; autoplay; fullscreen';f.onload=()=>{if(k!==now)call(k,'pause')};stage.append(f);return f})();
 const call=(k,fn)=>{try{F[k]?.contentWindow[fn]?.()}catch(e){}};
 function go(k){document.body.classList.add('in');load(k);const other=k==='draw'?'music':'draw';
- call(other,'pause');call(k,'unpause');for(const n in F)F[n].classList.toggle('on',n===k);
+ if(now!==k){call(other,'pause');call(k,'unpause');now=k}else call(k,'unpause');for(const n in F)F[n].classList.toggle('on',n===k);
  document.querySelectorAll('[data-go]').forEach(b=>{const on=b.dataset.go===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
  F[k].focus();setTimeout(()=>load(other),2500)}
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
