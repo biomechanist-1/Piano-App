@@ -1,6 +1,6 @@
 // Always shows the newest version when there is internet, and the saved copy when there is none.
-const CACHE = 'my-piano-5';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'my-piano-6';
+const FILES = ['./', 'index.html', 'music/index.html', 'draw/index.html', 'draw/pages.js', 'draw/pictures.js', 'draw/voice.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   // 'reload' skips the browser's own store, which could hand back an old copy
   e.waitUntil(caches.open(CACHE)
@@ -13,7 +13,7 @@ self.addEventListener('activate', e => {
     await Promise.all(old.map(k => caches.delete(k)));
     await self.clients.claim();
     // an older version is open on the screen: refresh it (not awaited, or it would wait on itself)
-    if (old.length) for (const w of await self.clients.matchAll({ type: 'window' })) w.navigate(w.url).catch(() => {});
+    if (old.length) for (const w of await self.clients.matchAll({ type: 'window' })) if (w.frameType !== 'nested') w.navigate(w.url).catch(() => {});
   })());
 });
 self.addEventListener('fetch', e => {
