@@ -236,6 +236,7 @@ nav button.on{background:var(--box)}nav svg{width:32px;height:32px}
 <script src="pictures.js"></script>
 <script src="pages.js"></script>
 <script src="voice.js"></script>
+<script src="../sound.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -245,23 +246,17 @@ const own=store.get('own',{});            // {word:{pic,snd}} saved on this phon
 
 /* ---------- speaking ---------- */
 let turn=0;
-// one sound system for the whole app: the words use the same kind of engine as the music, so neither can shut the other out
-if(navigator.audioSession)try{navigator.audioSession.type='playback'}catch{}
-let SE=null,node=null,worn=false;const WB={};
-function voiceEngine(){if(!SE||worn||SE.state==='closed'){const o=SE;SE=new(window.AudioContext||window.webkitAudioContext)();worn=false;if(o&&o.state!=='closed')o.close().catch(()=>{})}
-  if(SE.state!=='running')SE.resume().catch(()=>{});return SE}
-const player={pause(){const n=node;node=null;if(n)try{n.stop()}catch{}}};
-const wake=()=>{if(quiet)return;const a=voiceEngine();setTimeout(()=>{if(a===SE&&a.state!=='running'&&!document.hidden)worn=true},400)};
-['touchend','click'].forEach(e=>addEventListener(e,wake,{passive:true,capture:true}));
-document.addEventListener('visibilitychange',()=>{if(document.hidden)worn=true});
+// the words play through the one engine in sound.js, the same one the music uses
+let node=null;const WB={};
+const player={pause(){const n=node;node=null;if(n)n.stop()}};
 const src=w=>own[w]?.snd||(VOICE[w]&&'data:audio/mpeg;base64,'+VOICE[w]);
 async function word(w){const s=src(w);if(!s)return null;if(WB[w]?.s===s)return WB[w].b;
   const bin=atob(s.slice(s.indexOf(',')+1)),d=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)d[i]=bin.charCodeAt(i);
-  const b=await new Promise((ok,no)=>{const p=voiceEngine().decodeAudioData(d.buffer,ok,no);p?.catch?.(()=>{})});WB[w]={s,b};return b}
+  const b=await Sound.decode(d.buffer);WB[w]={s,b};return b}
 async function one(w,me){let b;try{b=await word(w)}catch{return}if(!b||me!==turn||quiet)return;
-  await new Promise(ok=>{const n=voiceEngine().createBufferSource(),g=SE.createGain();n.buffer=b;n.connect(g).connect(SE.destination);const t=setTimeout(ok,b.duration*1000+1200);n.onended=()=>{clearTimeout(t);ok()};player.pause();node=n;n.start()})}
+  await new Promise(ok=>{const t=setTimeout(ok,b.duration*1000+1200);player.pause();node=Sound.play(b,{voice:true,end:()=>{clearTimeout(t);ok()}})})}
 let quiet=false;
-window.pause=()=>{quiet=true;flush();turn++;player.pause();SE?.close().catch(()=>{});SE=null};window.unpause=()=>{quiet=false;voiceEngine()}; // the big switch at the top uses these
+window.pause=()=>{quiet=true;flush();turn++;player.pause()};window.unpause=()=>{quiet=false}; // the big switch at the top uses these
 async function speak(...ws){const me=++turn;player.pause();if(quiet)return;for(const w of ws){if(me!==turn)return;await one(w,me)}}
 
 /* ---------- pictures ---------- */
@@ -580,10 +575,10 @@ $('rows').onchange=async e=>{const f=e.target.files?.[0],w=e.target.closest('.ro
 $('rows').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const w=b.closest('.row').dataset.w,a=b.dataset.a;
   if(a==='play')return speak(w);if(a==='reset'){delete own[w];store.set('own',own);say('Back to the first picture and voice: '+w);return build()}
   if(rec)return rec.stop();
-  try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),bits=[],r=rec=new MediaRecorder(st,{audioBitsPerSecond:32000});
-    r.ondataavailable=x=>bits.push(x.data);r.onstop=async()=>{st.getTracks().forEach(t=>t.stop());rec=null;keep(w,'snd',await read(new Blob(bits,{type:r.mimeType})))};
+  try{Sound.recording(true);const st=await navigator.mediaDevices.getUserMedia({audio:true}),bits=[],r=rec=new MediaRecorder(st,{audioBitsPerSecond:32000});
+    r.ondataavailable=x=>bits.push(x.data);r.onstop=async()=>{st.getTracks().forEach(t=>t.stop());rec=null;Sound.recording(false);keep(w,'snd',await read(new Blob(bits,{type:r.mimeType})))};
     r.start();b.textContent='Stop';b.classList.add('rec');say('Say: '+w);setTimeout(()=>r.state==='recording'&&r.stop(),4000)}
-  catch{rec=null;say('Recording is not allowed here. Record the word in your phone\'s voice recorder, then use Sound to choose it.')}};
+  catch{rec=null;Sound.recording(false);say('Recording is not allowed here. Record the word in your phone\'s voice recorder, then use Sound to choose it.')}};
 $('back').onclick=()=>go('talk');
 
 /* ---------- moving around ---------- */

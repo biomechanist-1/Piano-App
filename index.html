@@ -41,6 +41,7 @@ iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidd
  <button data-go="music" aria-label="Music"><svg viewBox="0 0 220 260" aria-hidden="true"><g stroke="#23262f" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M20 60h45v180q0 10-10 10h-25q-10 0-10-10z" fill="#e5383b"/><path d="M65 60h45v180q0 10-10 10h-25q-10 0-10-10z" fill="#f9c80e"/><path d="M110 60h45v180q0 10-10 10h-25q-10 0-10-10z" fill="#43aa4b"/><path d="M155 60h45v180q0 10-10 10h-25q-10 0-10-10z" fill="#2f6fe0"/><path d="M92 36V8l44-8v28" fill="none" transform="translate(-6 12)"/><ellipse cx="76" cy="50" rx="13" ry="10" fill="#23262f"/><ellipse cx="120" cy="42" rx="13" ry="10" fill="#23262f"/></g></svg></button>
 </div>
 <div id="stage"></div>
+<script src="sound.js"></script>
 <script>
 'use strict';
 let now='';
@@ -49,7 +50,7 @@ const stage=document.getElementById('stage'), F={}, NAME={draw:'Drawing',music:'
 const load=k=>F[k]??=(()=>{const f=document.createElement('iframe');f.src=k+'/index.html';f.title=NAME[k];f.allow='microphone; autoplay; fullscreen';f.onload=()=>{if(k!==now)call(k,'pause')};stage.append(f);return f})();
 const call=(k,fn)=>{try{F[k]?.contentWindow[fn]?.()}catch(e){}};
 function go(k){document.body.classList.add('in');load(k);const other=k==='draw'?'music':'draw';
- if(now!==k){call(other,'pause');call(k,'unpause');now=k}else call(k,'unpause');for(const n in F)F[n].classList.toggle('on',n===k);
+ if(now!==k){call(other,'pause');Sound.quiet();Sound.renew(true);call(k,'unpause');now=k}else{call(k,'unpause');Sound.renew(true)}for(const n in F)F[n].classList.toggle('on',n===k);
  document.querySelectorAll('[data-go]').forEach(b=>{const on=b.dataset.go===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
  F[k].focus();setTimeout(()=>load(other),2500)}
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));

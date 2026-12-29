@@ -1,6 +1,6 @@
 // Always shows the newest version when there is internet, and the saved copy when there is none.
-const CACHE = 'my-piano-8';
-const FILES = ['./', 'index.html', 'music/index.html', 'draw/index.html', 'draw/pages.js', 'draw/pictures.js', 'draw/voice.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'my-piano-9';
+const FILES = ['./', 'index.html', 'sound.js', 'music/index.html', 'draw/index.html', 'draw/pages.js', 'draw/pictures.js', 'draw/voice.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   // 'reload' skips the browser's own store, which could hand back an old copy
   e.waitUntil(caches.open(CACHE)

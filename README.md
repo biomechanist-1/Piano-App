@@ -6,6 +6,7 @@ Two big pictures open it: crayons for drawing, piano for music. The same two pic
 
 - `index.html`: the two pictures and the switch
 - `draw/`: painting, puzzles, talking pictures, toilet steps, Me
+- `sound.js`: the one sound engine both sides play through
 - `music/`: piano, drums and the other instruments
 
 Paintings, photos and recordings stay on the phone.

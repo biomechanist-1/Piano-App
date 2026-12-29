@@ -98,6 +98,7 @@ svg{display:block;width:100%;height:100%;pointer-events:none}
 <div id="keys"></div>
 <div id="songs" hidden></div>
 <div id="stars"></div>
+<script src="../sound.js"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), svg=(b,v='0 0 48 48')=>`<svg viewBox="${v}" aria-hidden="true">${b}</svg>`;
@@ -133,24 +134,8 @@ const SONGS=[
 ].map(([pic,name,n])=>({pic,name,notes:[...n.replace(/\s/g,'')].map(c=>c==='b'?10:WHITE[c])}));
 
 /* ---------- sound: every note is worked out here, no sound files ---------- */
-if(navigator.audioSession)try{navigator.audioSession.type='playback'}catch(e){}
-let AC,vol,stale=false,frozen=0,resting=false;const SR=44100;
-function engine(){ // after a call, a lock or another app, phones can leave the old sound engine dead: make a new one
- const old=AC;voices.clear();AC=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
- const comp=AC.createDynamicsCompressor();vol=AC.createGain();
- comp.threshold.value=-16;comp.ratio.value=8;vol.gain.value=.65;vol.connect(comp).connect(AC.destination);
- stale=false;frozen=0;window.engines=(window.engines||0)+1;if(old&&old.state!=='closed')old.close().catch(()=>{});}
-const voices=new Set();
-engine();
-const start=()=>{if(resting||AC.state==='running'||AC.state==='closed')return;const a=AC;a.resume().catch(()=>{})};
-// after a finger lifts the sound must be awake; if it is not, the next touch makes a new engine
-const check=()=>{start();const a=AC;setTimeout(()=>{if(a===AC&&a.state!=='running'&&!document.hidden&&!resting)stale=true},400)};
-addEventListener('pointerdown',()=>{if(stale||AC.state==='closed')engine();start()},{passive:true,capture:true});
-['pointerup','touchend','click'].forEach(e=>addEventListener(e,check,{passive:true,capture:true}));
-document.addEventListener('visibilitychange',()=>{if(document.hidden){stale=true;stopPlay();down.clear()}});
-addEventListener('pageshow',e=>{if(e.persisted)stale=true});
-// if the sound clock has stopped while he is playing, the next touch starts a new engine
-function pulse(){const a=AC,t=a.currentTime;setTimeout(()=>{if(a!==AC||document.hidden)return;if(a.state==='running'&&a.currentTime>t+.05)frozen=0;else if(++frozen>1)stale=true},400)}
+const SR=44100;let resting=false;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopPlay();down.clear()}});
 const hz=n=>261.626*2**(n/12);
 function tone(sec,parts,noise=0,nd=.01){ // parts: [hz, level, decay seconds, attack seconds]
  const N=sec*SR|0,d=new Float32Array(N);
@@ -160,7 +145,7 @@ function tone(sec,parts,noise=0,nd=.01){ // parts: [hz, level, decay seconds, at
  if(noise)for(let i=0;i<nd*6*SR&&i<N;i++)d[i]+=(Math.random()*2-1)*noise*Math.exp(-i/(nd*SR));
  return finish(d)}
 function finish(d,peak=.8){let m=0;const N=d.length,f=.03*SR|0;for(const x of d)m=Math.max(m,Math.abs(x));for(let i=0;i<N;i++)d[i]*=peak/m*Math.min(1,(N-i)/f);
- let b;try{b=new AudioBuffer({length:N,sampleRate:SR,numberOfChannels:1})}catch(e){b=AC.createBuffer(1,N,SR)}b.copyToChannel(d,0);return b}
+ let b;try{b=new AudioBuffer({length:N,sampleRate:SR,numberOfChannels:1})}catch(e){b=Sound.ctx.createBuffer(1,N,SR)}b.copyToChannel(d,0);return b}
 function hit(sec,fn,peak){const N=sec*SR|0,d=new Float32Array(N);for(let i=0;i<N;i++)d[i]=fn(i/SR);return finish(d,peak)}
 const rnd=()=>Math.random()*2-1, thump=(f0,f1,k,dec)=>t=>Math.sin(2*Math.PI*(f1*t+(f0-f1)*(1-Math.exp(-k*t))/k))*Math.exp(-t/dec);
 const bright=()=>{let p=0;return()=>{const n=rnd(),o=n-p;p=n;return o}};
@@ -196,11 +181,8 @@ const MAKE={
 // one recording for every three notes, sped up or slowed down a little for the ones between
 const BUF={};const buf=(k,i)=>(BUF[k]??=[])[i]??=MAKE[k](i), near=n=>Math.round(n/3)*3;
 (async()=>{for(const k of ['piano','drum','xylo','pan','guitar','flute','trumpet'])for(let i=0;i<(k==='drum'?10:25);i+=k==='drum'?1:3){buf(k,i);await new Promise(r=>setTimeout(r))}window.ready=true})();
-function sound(k,n,loud=1){if(k==='color')k='piano';
- const s=AC.createBufferSource(),g=AC.createGain(),i=k==='drum'?n:near(n),b=buf(k,i);s.buffer=b;if(k!=='drum')s.playbackRate.value=2**((n-i)/12)*(b.fix||1);
- g.gain.value=loud;s.connect(g).connect(vol);s.start();voices.add(s);s.onended=()=>{voices.delete(s);g.disconnect()};
- if(voices.size>32){const o=voices.values().next().value;voices.delete(o);try{o.stop()}catch(e){}} // keeps slow phones smooth
- window.played=(window.played||0)+1;pulse()}
+function sound(k,n,loud=1){if(resting)return;if(k==='color')k='piano';const i=k==='drum'?n:near(n),b=buf(k,i);
+ Sound.play(b,{rate:k==='drum'?1:2**((n-i)/12)*(b.fix||1),loud});window.played=(window.played||0)+1}
 
 /* ---------- keys ---------- */
 let inst='color',song=null,pos=0,tune=[],fresh=true,last=0,timers=[];
@@ -267,13 +249,13 @@ box.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)
 addEventListener('keydown',e=>{if(!e.repeat&&e.key>='1'&&e.key<='8')press(inst==='drum'?PADS[e.key-1]:WHITE[e.key-1])});
 ['touchmove','gesturestart','contextmenu','dblclick'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
 
-document.querySelectorAll('[data-inst]').forEach(b=>{b.innerHTML=svg(ICON[b.dataset.inst]);b.onclick=()=>{stopPlay();const k=b.dataset.inst;setInst(k);sound(inst,k==='drum'?0:7,.6)}});
-$('#play').innerHTML=svg(ICON.play);$('#play').onclick=playBack;
+document.querySelectorAll('[data-inst]').forEach(b=>{b.innerHTML=svg(ICON[b.dataset.inst]);b.onclick=()=>{stopPlay();Sound.renew();const k=b.dataset.inst;setInst(k);sound(inst,k==='drum'?0:7,.6)}});
+$('#play').innerHTML=svg(ICON.play);$('#play').onclick=()=>{Sound.renew();playBack()};
 $('#song').onclick=()=>{stopPlay();if(song)endSong();else $('#songs').hidden=false};
-SONGS.forEach(s=>{const b=document.createElement('button');b.innerHTML=svg(s.pic);b.setAttribute('aria-label',s.name);b.onclick=()=>startSong(s);$('#songs').append(b)});
+SONGS.forEach(s=>{const b=document.createElement('button');b.innerHTML=svg(s.pic);b.setAttribute('aria-label',s.name);b.onclick=()=>{Sound.renew();startSong(s)};$('#songs').append(b)});
 {const b=document.createElement('button');b.className='shut';b.innerHTML=svg(ICON.stop);b.setAttribute('aria-label','Close songs');b.onclick=()=>$('#songs').hidden=true;$('#songs').append(b)}
 setInst('color');songBtn();
 // the big switch at the top uses these
-window.pause=()=>{stopPlay();down.clear();voices.forEach(v=>{try{v.stop()}catch(e){}});resting=true;stale=true;AC.close().catch(()=>{})};
-window.unpause=()=>{resting=false;engine();start()}; // a fresh sound engine every time he comes back
+window.pause=()=>{stopPlay();down.clear();resting=true};
+window.unpause=()=>{resting=false};
 </script></body></html>
